@@ -1,0 +1,27 @@
+# Variables de entorno y credenciales privadas (CRÍTICO)
+.env
+.env.*
+!.env.example
+
+# Archivos temporales de audio generados por el bot
+*.ogg
+*.mp3
+*.wav
+
+# Caché y compilados de Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Entornos virtuales
+venv/
+.venv/
+env/
+ENV/
+
+# Configuración local de editores y sistema operativo
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
