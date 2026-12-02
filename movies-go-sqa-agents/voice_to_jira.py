@@ -60,7 +60,7 @@ Responde ÚNICAMENTE con un JSON válido (sin bloques markdown) con esta estruct
   "summary": "[MóduloPrincipal] Título técnico y conciso (máx 80 caracteres)",
   "severity": "Crítica | Alta | Media | Baja",
   "module": "Módulo principal y módulos acoplados afectados",
-  "iso_characteristic": "Característica y Subcaracterística exacta de ISO/IEC 25010",
+  "iso_characteristic": "Eficiencia de Desempeño - Comportamiento Temporal | Utilización de Recursos | Capacidad (ISO/IEC 25010)",
   "description": "Contexto técnico del hallazgo o defecto. Si es 'Error', incluye: Pasos para reproducir, Resultado Actual y Resultado Esperado.",
   "acceptance_criteria": "Dado [precondición con datos concretos], Cuando [acción o carga concurrente], Entonces [resultado verificable con código HTTP esperado y estado final exacto del sistema]."
 }
