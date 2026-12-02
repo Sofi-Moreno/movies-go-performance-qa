@@ -1,0 +1,55 @@
+name: White Box Testing (JUnit 5 + JaCoCo)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'whitebox/**'
+      - '.github/workflows/whitebox-jacoco.yml'
+
+jobs:
+  whitebox-jacoco:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Checkout repositorio QA (Solo pruebas)
+        uses: actions/checkout@v4
+        with:
+          path: qa-repo
+
+      - name: 2. Checkout efímero de Movies Go (Solo lectura)
+        uses: actions/checkout@v4
+        with:
+          repository: AsaelCRdev/Proyecto-equipo-64-1
+          path: target-app
+
+      - name: 3. Configurar Java 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: 4. Inyectar pruebas de Caja Blanca en el entorno efímero
+        run: |
+          mkdir -p target-app/Back/src/test/java/com/backend/moviesgo
+          cp -r qa-repo/whitebox/junit-tests/* target-app/Back/src/test/java/com/backend/moviesgo/
+
+      - name: 5. Ejecutar JUnit 5 + Reporte de Cobertura JaCoCo
+        working-directory: target-app/Back
+        run: |
+          mvn test -Dtest=PerformanceWhiteBoxTest org.jacoco:jacoco-maven-plugin:0.8.12:report
+
+      - name: 6. Respaldar reportes JaCoCo y Surefire
+        if: always()
+        run: |
+          mkdir -p qa-repo/results/whitebox
+          cp -r target-app/Back/target/site/jacoco/* qa-repo/results/whitebox/ || true
+          cp -r target-app/Back/target/surefire-reports/*.txt qa-repo/results/whitebox/ || true
+
+      - name: 7. Publicar artefactos de evidencia en GitHub Actions
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: whitebox-jacoco-evidence
+          path: qa-repo/results/whitebox/
