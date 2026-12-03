@@ -38,18 +38,16 @@ jobs:
       - name: 5. Ejecutar JUnit 5 + Reporte de Cobertura JaCoCo
         working-directory: target-app/Back
         run: |
-          mvn test -Dtest=PerformanceWhiteBoxTest org.jacoco:jacoco-maven-plugin:0.8.12:report
-
+          mvn -ntp org.jacoco:jacoco-maven-plugin:0.8.12:prepare-agent test -Dtest=PerformanceWhiteBoxTest org.jacoco:jacoco-maven-plugin:0.8.12:report
+          
       - name: 6. Respaldar reportes JaCoCo y Surefire
-        if: always()
         run: |
-          mkdir -p qa-repo/results/whitebox
-          cp -r target-app/Back/target/site/jacoco/* qa-repo/results/whitebox/ || true
-          cp -r target-app/Back/target/surefire-reports/*.txt qa-repo/results/whitebox/ || true
+          mkdir -p results/whitebox/jacoco results/whitebox/surefire-reports
+          cp -r target-app/Back/target/site/jacoco/* results/whitebox/jacoco/
+          cp -r target-app/Back/target/surefire-reports/* results/whitebox/surefire-reports/
 
       - name: 7. Publicar artefactos de evidencia en GitHub Actions
         uses: actions/upload-artifact@v4
-        if: always()
         with:
           name: whitebox-jacoco-evidence
           path: qa-repo/results/whitebox/
