@@ -205,15 +205,15 @@ public class PerformanceWhiteBoxTest {
                 .findFirst()
                 .orElseThrow();
 
-        buyerController.addToCart(created.id, "tt_zero", "2026-12-01", "2026-12-05", "10", "4");
+        buyerController.addRental(created.id, "tt_zero", "2026-12-01", "2026-12-05", "10", "4");
 
         long startNs = System.nanoTime();
         EndpointResponse res = buyerController.rent(created.id);
         long elapsedMs = (System.nanoTime() - startNs) / 1_000_000;
 
-        System.out.printf("[CP-CB-01] Rechazo preventivo por stock=0 en %d ms -> %s%n", elapsedMs, res.message);
+        System.out.printf("[CP-CB-01] Rechazo preventivo por stock=0 en %d ms -> %s%n", elapsedMs, res.value);
         assertTrue(res.error);
-        assertEquals("Una o más películas del carrito no están disponibles", res.message);
+        assertEquals("Una o más películas del carrito no están disponibles", res.value);
         assertTrue(elapsedMs < 100, "La validación previa debe abortar en menos de 100 ms sin llamada RestTemplate");
     }
 }
