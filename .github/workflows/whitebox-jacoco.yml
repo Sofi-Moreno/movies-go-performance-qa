@@ -18,7 +18,7 @@ jobs:
           path: qa-repo
 
       - name: 2. Checkout efímero de Movies Go (Solo lectura)
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v4
         with:
           repository: AsaelCRdev/Proyecto-equipo-64-1
           path: target-app
