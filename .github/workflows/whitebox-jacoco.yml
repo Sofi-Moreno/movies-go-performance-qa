@@ -18,17 +18,18 @@ jobs:
           path: qa-repo
 
       - name: 2. Checkout efímero de Movies Go (Solo lectura)
-        uses: actions/setup-java@v4
+        uses: actions/checkout@v4
         with:
           repository: AsaelCRdev/Proyecto-equipo-64-1
           path: target-app
 
       - name: 3. Configurar Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: '21'
           distribution: 'temurin'
           cache: 'maven'
+          cache-dependency-path: target-app/Back/pom.xml
 
       - name: 4. Inyectar pruebas de Caja Blanca en el entorno efímero
         run: |
@@ -39,15 +40,17 @@ jobs:
         working-directory: target-app/Back
         run: |
           mvn -ntp org.jacoco:jacoco-maven-plugin:0.8.12:prepare-agent test -Dtest=PerformanceWhiteBoxTest org.jacoco:jacoco-maven-plugin:0.8.12:report
-          
+
       - name: 6. Respaldar reportes JaCoCo y Surefire
+        if: always()
         run: |
-          mkdir -p results/whitebox/jacoco results/whitebox/surefire-reports
-          cp -r target-app/Back/target/site/jacoco/* results/whitebox/jacoco/
-          cp -r target-app/Back/target/surefire-reports/* results/whitebox/surefire-reports/
+          mkdir -p qa-repo/results/whitebox/jacoco qa-repo/results/whitebox/surefire-reports
+          cp -r target-app/Back/target/site/jacoco/* qa-repo/results/whitebox/jacoco/ || true
+          cp -r target-app/Back/target/surefire-reports/* qa-repo/results/whitebox/surefire-reports/ || true
 
       - name: 7. Publicar artefactos de evidencia en GitHub Actions
         uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: whitebox-jacoco-evidence
-          path: results/whitebox/
+          path: qa-repo/results/whitebox/
