@@ -18,6 +18,13 @@ def sha256_file(path: str) -> str:
         return hashlib.sha256(f.read()).hexdigest()
 
 
+def extract_buyers_list(buyers_res: dict) -> list:
+    raw_buyers = buyers_res.get("value", [])
+    if isinstance(raw_buyers, dict) and "users" in raw_buyers:
+        return raw_buyers["users"]
+    return raw_buyers if isinstance(raw_buyers, list) else []
+
+
 def test_cp_cg_01_concurrency_capacity() -> dict:
     """CP-CG-01 (Capacidad): Ráfaga paralela de 25 peticiones /rent e inspección de integridad JSON."""
     movie_id = "tt_cg_01"
@@ -50,7 +57,7 @@ def test_cp_cg_01_concurrency_capacity() -> dict:
         }, timeout=10)
 
     buyers_res = requests.get(f"{BASE_URL}/getBuyers", timeout=10).json()
-    for b in buyers_res.get("message", []):
+    for b in extract_buyers_list(buyers_res):
         if b.get("email", "").startswith("cg01_user_"):
             bid = b["id"]
             buyer_ids.append(bid)
@@ -147,7 +154,7 @@ def test_cp_cg_03_ram_vs_disk_temporal_latency() -> dict:
         "address": "Caracas", "phone": "04141111111"
     }, timeout=10)
     buyers_res = requests.get(f"{BASE_URL}/getBuyers", timeout=10).json()
-    bid = next(b["id"] for b in buyers_res["message"] if b["email"] == "cg03@ucab.edu.ve")
+    bid = next(b["id"] for b in extract_buyers_list(buyers_res) if b["email"] == "cg03@ucab.edu.ve")
 
     t0 = time.perf_counter()
     requests.post(f"{BASE_URL}/addToCart", params={
